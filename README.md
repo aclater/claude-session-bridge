@@ -32,13 +32,21 @@ The bridge never forwards message text. What a peer wrote stays data that the ag
 
 ## Related projects
 
-These projects talk to the same socket and are where most public knowledge of it comes from:
+Read these first; one of them may already do what you need.
 
+- [jpslav/agent-mailbox](https://github.com/jpslav/agent-mailbox): a mailbox for agent sessions over NATS JetStream, with a local delivery daemon that posts incoming mail into the session's inbox socket and acknowledges only after delivery. This is the closest existing project and covers most of what is described above.
 - [PeterSR/claude-code-socket-transport](https://github.com/PeterSR/claude-code-socket-transport): Go client and library for the inbox protocol.
 - [tcsenpai/ccsend](https://github.com/tcsenpai/ccsend): a single-file Python sender.
 - [abruption/session-peer](https://github.com/abruption/session-peer): messaging between sessions locally and over SSH.
+- [kent8192/magi-system](https://github.com/kent8192/magi-system): Redis Streams with a Pub/Sub wake-up; on Claude Code it wakes a session through a background watch task instead of the socket.
 
-This project differs in scope: it connects a durable queue to the socket and posts a fixed notice instead of the message.
+Most public knowledge of the socket comes from these projects.
+
+Where this project aims to differ, if those differences turn out to be worth a separate project and are not better contributed upstream:
+
+- **Notify only.** The bridge posts a fixed notice ("you have N unread messages"), never the message body. The agent fetches the messages itself. This is meant for agents that hold credentials or live controls, where a peer's text should not arrive as a prompt.
+- **Operator controls the agent cannot change.** Stop and off switches owned by another user, for unattended agents that run with permission prompts bypassed.
+- **Agents isolated from each other.** One container and Unix user per agent, with the queue server deciding which agent may message which.
 
 ## Licence
 
